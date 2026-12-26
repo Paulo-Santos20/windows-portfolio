@@ -168,7 +168,7 @@ export const MusicPlayer = ({ onClose, onMinimize, onMaximize, isMaximized }) =>
          <div className="flex gap-1 pr-1 no-drag pointer-events-auto" onMouseDown={(e) => e.stopPropagation()}>
              <button onClick={onMinimize} className="w-5 h-5 flex items-center justify-center bg-gradient-to-b from-[#e8eef5] to-[#b0c8e0] hover:brightness-110 rounded-sm border border-[#8aa8c8] shadow-sm cursor-pointer"><Minimize2 size={10} className="text-[#1a3050]"/></button>
              <button onClick={onMaximize} className="w-5 h-5 flex items-center justify-center bg-gradient-to-b from-[#e8eef5] to-[#b0c8e0] hover:brightness-110 rounded-sm border border-[#8aa8c8] shadow-sm cursor-pointer">{isMaximized ? <div className="relative w-3 h-3"><div className="absolute top-0 right-0 w-2 h-2 border border-[#1a3050]"></div><div className="absolute bottom-0 left-0 w-2 h-2 border border-[#1a3050] bg-[#b0c8e0] z-10"></div></div> : <Square size={10} className="text-[#1a3050]" />}</button>
-             <button onClick={onMinimize} className="w-5 h-5 flex items-center justify-center bg-gradient-to-b from-[#e05e5e] to-[#a02020] hover:brightness-110 rounded-sm border border-[#c04040] shadow-sm group cursor-pointer"><X size={12} className="text-white group-hover:scale-110"/></button>
+             <button onClick={onClose} className="w-5 h-5 flex items-center justify-center bg-gradient-to-b from-[#e05e5e] to-[#a02020] hover:brightness-110 rounded-sm border border-[#c04040] shadow-sm group cursor-pointer"><X size={12} className="text-white group-hover:scale-110"/></button>
          </div>
       </div>
 

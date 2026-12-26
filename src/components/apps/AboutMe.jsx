@@ -1,11 +1,14 @@
 import React from 'react';
 import { useOSStore } from '../../store/useOSStore';
-import { Github, Linkedin, Code, Layers, Terminal, Cpu, Database, Cloud, Brain } from 'lucide-react';
+import { Github, Linkedin, Code, Layers, Terminal, Cpu, Database, Cloud, Brain, FolderGit2 } from 'lucide-react';
 import { PDFViewer } from './PDFViewer';
 import { Browser } from './Browser';
+import { Projects } from './Projects';
 
 import curriculoPdf from '../../assets/Curriculo.pdf';
 import avatarImg from '../../assets/avatar.png';
+
+const PORTFOLIO_URL = 'https://windows-portfolio-paulo.vercel.app/';
 
 const SKILLS = [
     { name: 'Desenvolvimento Full Stack', icon: <Code/>, level: 'React, Next.js, Node, Python, Rust, PHP' },
@@ -49,7 +52,7 @@ export const AboutMe = () => {
 
   const handleNav = (action) => {
       if (action === 'projects') {
-          openWindow('browser', 'Internet Explorer', null, <Browser initialUrl="https://github.com/Paulo-Santos20/" />);
+          openWindow('projects_app', 'Meus Projetos', <FolderGit2 size={16} className="text-blue-500" />, <Projects />);
       } else if (action === 'cv') {
           openWindow('cv-viewer', 'Curriculo.pdf', null, <PDFViewer src={curriculoPdf} />);
       } else if (action === 'github') {
@@ -86,13 +89,15 @@ export const AboutMe = () => {
               <section className="mb-8 sm:mb-10">
                   <h2 className="text-2xl sm:text-3xl font-bold text-slate-800 mb-2">Olá, me chamo Paulo.</h2>
                   <p className="text-slate-600 max-w-2xl leading-relaxed text-sm sm:text-base">
-                      Desenvolvedor Full Stack com 6+ anos de experiência em tecnologia, criando aplicações web, mobile e desktop do zero ao deploy. Fundador da Olimpo (50+ projetos criados). Stack principal: React/Next.js, React Native/Expo, Node.js, Python e Rust (Tauri). Construção de dashboards interativos, automações, integração entre sistemas e desenvolvimento de funcionalidades sob medida.
+                      Desenvolvedor Full Stack com 6+ anos de experiência em tecnologia, criando aplicações web, mobile e desktop do zero ao deploy. Fundador da Olimpo (50+ projetos criados). Experiência sólida em construção de dashboards interativos, automações de processos, integração entre sistemas complexos e APIs hospitalares/governamentais. Stack principal: React/Next.js, React Native/Expo, Node.js, Python e Rust (Tauri).
                   </p>
                   <div className="flex flex-wrap gap-3 sm:gap-4 mt-3 text-xs text-slate-500">
                       <span>📍 Olinda - PE</span>
                       <span>📧 paulo_santos@outlook.com.br</span>
                       <span>📱 (81) 99528-4440</span>
-                      <span>🔗 github.com/Paulo-Santos20</span>
+                      <button onClick={() => openInBrowser('https://github.com/Paulo-Santos20/', 'GitHub')} className="hover:text-blue-600 transition-colors cursor-pointer">🔗 github.com/Paulo-Santos20</button>
+                      <button onClick={() => openInBrowser('https://www.linkedin.com/in/paulo-dos-santos-1868a8192/', 'LinkedIn')} className="hover:text-blue-600 transition-colors cursor-pointer">💼 linkedin.com/in/paulo-dos-santos-1868a8192</button>
+                      <a href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer" className="hover:text-blue-600 transition-colors">🌐 windows-portfolio-paulo.vercel.app</a>
                   </div>
               </section>
 

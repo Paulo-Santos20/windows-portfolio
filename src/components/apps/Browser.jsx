@@ -1,6 +1,33 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { Search, ArrowLeft, ArrowRight, RotateCw, Home, Lock, Star, Globe, ExternalLink } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { ArrowLeft, ArrowRight, RotateCw, Home, Lock, Star, Globe, ExternalLink } from 'lucide-react';
 import { clsx } from 'clsx';
+
+const sanitizeReaderHtml = (html, url) => {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  doc.querySelectorAll('script, iframe, object, embed, link[rel="modulepreload"], link[as="script"], meta[http-equiv="Content-Security-Policy"], meta[http-equiv="refresh"]').forEach((el) => el.remove());
+  doc.querySelectorAll('*').forEach((el) => {
+    [...el.attributes].forEach((attr) => {
+      if (/^on/i.test(attr.name) || /^\s*javascript:/i.test(attr.value)) el.removeAttribute(attr.name);
+    });
+  });
+  doc.querySelectorAll('a[href]').forEach((a) => {
+    a.setAttribute('target', '_blank');
+    a.setAttribute('rel', 'noopener noreferrer');
+  });
+  const base = doc.createElement('base');
+  base.href = url;
+  doc.head.prepend(base);
+  return `<!DOCTYPE html>${doc.documentElement.outerHTML}`;
+};
+
+const readPage = async (url, signal) => {
+  const res = await fetch(`https://r.jina.ai/${url}`, {
+    headers: { 'x-return-format': 'html' },
+    signal,
+  });
+  if (!res.ok) throw new Error('reader failed');
+  return sanitizeReaderHtml(await res.text(), url);
+};
 
 export const Browser = ({ initialUrl }) => {
   const HOME_PAGE = initialUrl || 'https://www.google.com/webhp?igu=1';
@@ -9,19 +36,60 @@ export const Browser = ({ initialUrl }) => {
   const [inputValue, setInputValue] = useState('');
   const [history, setHistory] = useState([HOME_PAGE]);
   const [historyIndex, setHistoryIndex] = useState(0);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [iframeError, setIframeError] = useState(false);
-
-  const iframeRef = useRef(null);
+  const [readerHtml, setReaderHtml] = useState(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     setInputValue(currentUrl);
   }, [currentUrl]);
 
+  useEffect(() => {
+    const controller = new AbortController();
+    let safetyTimer;
+
+    const load = async () => {
+      setIsLoading(true);
+      setIframeError(false);
+      setReaderHtml(null);
+      try {
+        let blocked = false;
+        try {
+          const check = await fetch(`/api/frame-check?url=${encodeURIComponent(currentUrl)}`, { signal: controller.signal });
+          if (check.ok) blocked = (await check.json()).blocked;
+        } catch (err) {
+          if (err.name === 'AbortError') throw err;
+        }
+
+        if (blocked) {
+          const html = await readPage(currentUrl, controller.signal);
+          if (controller.signal.aborted) return;
+          setReaderHtml(html);
+          setIsLoading(false);
+        } else {
+          // Some embeddable pages never fire iframe load (e.g. persistent requests), so stop the spinner anyway.
+          safetyTimer = setTimeout(() => setIsLoading(false), 8000);
+        }
+      } catch {
+        if (controller.signal.aborted) return;
+        setIframeError(true);
+        setIsLoading(false);
+      }
+    };
+
+    load();
+    return () => {
+      controller.abort();
+      clearTimeout(safetyTimer);
+    };
+  }, [currentUrl, reloadKey]);
+
   const navigateTo = (url) => {
-    if (url === currentUrl) return;
-    setIframeError(false);
-    setIsLoading(true);
+    if (url === currentUrl) {
+      setReloadKey((k) => k + 1);
+      return;
+    }
     const newHistory = history.slice(0, historyIndex + 1);
     newHistory.push(url);
     setHistory(newHistory);
@@ -50,9 +118,7 @@ export const Browser = ({ initialUrl }) => {
     if (historyIndex > 0) {
       const newIndex = historyIndex - 1;
       setHistoryIndex(newIndex);
-      setIframeError(false);
       setCurrentUrl(history[newIndex]);
-      setIsLoading(true);
     }
   };
 
@@ -60,48 +126,16 @@ export const Browser = ({ initialUrl }) => {
     if (historyIndex < history.length - 1) {
       const newIndex = historyIndex + 1;
       setHistoryIndex(newIndex);
-      setIframeError(false);
       setCurrentUrl(history[newIndex]);
-      setIsLoading(true);
     }
   };
 
   const handleRefresh = () => {
-    setIframeError(false);
-    setIsLoading(true);
-    if (iframeRef.current) {
-      const currentSrc = iframeRef.current.src;
-      iframeRef.current.src = '';
-      iframeRef.current.src = currentSrc;
-    }
+    setReloadKey((k) => k + 1);
   };
 
   const handleHome = () => {
     navigateTo(HOME_PAGE);
-  };
-
-  const detectIframeBlocked = () => {
-    setIsLoading(false);
-    try {
-      if (!iframeRef.current) return;
-      const doc = iframeRef.current.contentDocument;
-      if (doc && doc.body) {
-        const bodyText = doc.body.innerText || '';
-        if (
-          bodyText.includes('frame-ancestors') ||
-          bodyText.includes('X-Frame-Options') ||
-          bodyText.includes('Refused to display') ||
-          bodyText.includes('Refused to frame') ||
-          bodyText.includes('ERR_BLOCKED_BY_RESPONSE')
-        ) {
-          setIframeError(true);
-        } else {
-          setIframeError(false);
-        }
-      }
-    } catch {
-      setIframeError(false);
-    }
   };
 
   return (
@@ -180,10 +214,10 @@ export const Browser = ({ initialUrl }) => {
               Internet Explorer cannot display the webpage
             </h2>
             <p className="text-gray-700 text-sm mb-1 text-center max-w-md" style={{ fontFamily: 'Tahoma, sans-serif' }}>
-              This site uses security restrictions (X-Frame-Options) that prevent it from being displayed in a frame.
+              This page could not be loaded right now.
             </p>
             <p className="text-gray-500 text-xs mb-6 text-center max-w-md" style={{ fontFamily: 'Tahoma, sans-serif' }}>
-              Most sites like GitHub, Google and social networks block framing for security reasons.
+              The site may be offline or refusing embedded connections.
             </p>
             <div className="flex gap-3">
               <button
@@ -201,14 +235,21 @@ export const Browser = ({ initialUrl }) => {
               </button>
             </div>
           </div>
+        ) : readerHtml ? (
+          <iframe
+              title="Browser"
+              srcDoc={readerHtml}
+              sandbox="allow-popups allow-popups-to-escape-sandbox"
+              className="w-full h-full border-none"
+          />
         ) : (
           <iframe
-              ref={iframeRef}
+              key={`${currentUrl}-${reloadKey}`}
               src={currentUrl}
               title="Browser"
               className="w-full h-full border-none"
               sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-presentation"
-              onLoad={() => { setTimeout(detectIframeBlocked, 1500); }}
+              onLoad={() => setIsLoading(false)}
           />
         )}
 

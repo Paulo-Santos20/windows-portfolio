@@ -348,7 +348,7 @@ export const Taskbar = ({ isMobile = false }) => {
 
   const JUMP_ITEMS = {
     browser: [
-      { label: 'GitHub', icon: '🌐', onClick: 'https://github.com' },
+      { label: 'GitHub', icon: '🌐', onClick: 'https://github.com/Paulo-Santos20/' },
       { label: 'Histórico Recente', icon: '📋', onClick: null },
     ],
     wmp: [

@@ -66,7 +66,7 @@ export const ContextMenu = () => {
         else if (item.type === 'pdf') openWindow(`pdf-${item.id}`, item.name, <FileText size={16} className="text-red-500"/>, <PDFViewer src={item.id === 'cv' ? curriculoPdf : item.src} />);
         else if (item.type === 'app') {
             if(item.id === 'about') openWindow('about', 'Sobre Mim', <User size={16} className="text-blue-500"/>, <AboutMe />);
-            if(item.id === 'browser') openWindow('browser', 'Internet Explorer', <Globe size={16} className="text-blue-500"/>, <Browser initialUrl="https://github.com" />);
+            if(item.id === 'browser') openWindow('browser', 'Internet Explorer', <Globe size={16} className="text-blue-500"/>, <Browser initialUrl="https://github.com/Paulo-Santos20/" />);
             if(item.id === 'wmp') openWindow('wmp', 'Windows Media Player', <Play size={16} className="text-orange-500"/>, <MusicPlayer src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" title="Dream Scapes" artist="SoundHelix" />, '/', { isSkin: true });
             if(item.id === 'my_projects') openWindow('projects_app', 'Meus Projetos', <Briefcase size={16} className="text-blue-500"/>, <Projects />);
             if(item.id === 'settings') openWindow('settings', 'Painel de Controle', <Settings size={16}/>, <ControlPanel />);

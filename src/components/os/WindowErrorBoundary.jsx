@@ -33,6 +33,7 @@ export class WindowErrorBoundary extends React.Component {
       );
     }
 
-    return this.props.children;
+    const { children, ...windowProps } = this.props;
+    return React.isValidElement(children) ? React.cloneElement(children, windowProps) : children;
   }
 }
