@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 
 export class WindowErrorBoundary extends React.Component {
   constructor(props) {
@@ -34,6 +34,16 @@ export class WindowErrorBoundary extends React.Component {
     }
 
     const { children, ...windowProps } = this.props;
-    return React.isValidElement(children) ? React.cloneElement(children, windowProps) : children;
+    return (
+      <Suspense
+        fallback={
+          <div className="flex-1 flex items-center justify-center bg-[#ece9d8] text-gray-500 text-xs font-tahoma">
+            Carregando...
+          </div>
+        }
+      >
+        {React.isValidElement(children) ? React.cloneElement(children, windowProps) : children}
+      </Suspense>
+    );
   }
 }

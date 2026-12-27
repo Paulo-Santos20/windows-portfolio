@@ -1,10 +1,7 @@
 import React from 'react';
 import { useOSStore } from '../../store/useOSStore';
 import { Gamepad2, Puzzle, Club, CircleDot } from 'lucide-react'; // CircleDot para Damas
-import { Minesweeper } from './Minesweeper';
-import { Solitaire } from './Solitaire';
-import { ChessTitans } from './ChessTitans';
-import { Checkers } from './Checkers'; // NOVO
+import { Minesweeper, Solitaire, ChessTitans, Checkers } from '../../utils/lazyApps';
 
 export const GamesExplorer = () => {
   const { openWindow } = useOSStore();

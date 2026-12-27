@@ -1,13 +1,13 @@
 import React from 'react';
 import { useOSStore } from '../../store/useOSStore';
-import { Browser } from './Browser';
+import { Browser } from '../../utils/lazyApps';
 import { Github, Globe, FolderGit2, Lock } from 'lucide-react';
 import mrPlayerImg from '../../assets/projects/mr-player.png';
-import controleAtivosImg from '../../assets/projects/controle-ativos.png';
-import qualyMixImg from '../../assets/projects/qualy-mix.png';
-import baratinhoImg from '../../assets/projects/baratinho.png';
-import prospectorImg from '../../assets/projects/prospector.png';
-import windowsPortfolioImg from '../../assets/projects/windows-portfolio.png';
+import controleAtivosImg from '../../assets/projects/controle-ativos.jpg';
+import qualyMixImg from '../../assets/projects/qualy-mix.jpg';
+import baratinhoImg from '../../assets/projects/baratinho.jpg';
+import prospectorImg from '../../assets/projects/prospector.jpg';
+import windowsPortfolioImg from '../../assets/projects/windows-portfolio.jpg';
 
 // --- DADOS DOS PROJETOS REAIS ---
 const PROJECT_LIST = [
@@ -127,7 +127,7 @@ export const Projects = () => {
                           <img 
                             src={project.image} 
                             alt={project.title} 
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                            className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-60"></div>
                           <div className="absolute bottom-3 left-3 right-3 flex justify-between items-end">

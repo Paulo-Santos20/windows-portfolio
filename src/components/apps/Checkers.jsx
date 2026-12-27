@@ -262,7 +262,6 @@ export const Checkers = () => {
   // IA Turno
   useEffect(() => {
       if (turn === 'b' && !winner) {
-          // eslint-disable-next-line react-hooks/set-state-in-effect
           setIsThinking(true);
           const delay = difficulty === 'extreme' ? 50 : 600;
           
@@ -288,6 +287,7 @@ export const Checkers = () => {
           const moves = CheckersEngine.getAllMoves(board, 'w', mustCaptureFrom);
           if (moves.length === 0) setWinner('b');
       }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [turn, mustCaptureFrom, board]);
 
   const handleSquareClick = (r, c) => {

@@ -87,11 +87,11 @@ export const MusicPlayer = ({ onClose, onMinimize, onMaximize, isMaximized }) =>
     window.onYouTubeIframeAPIReady = () => loadYoutubePlayer();
     if (window.YT && window.YT.Player) loadYoutubePlayer();
     return () => clearInterval(progressInterval.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // --- CONTROLE DE MÍDIA ---
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsPlaying(true);
     setCurrentTime(0);
     if (isYoutube) {
@@ -101,6 +101,7 @@ export const MusicPlayer = ({ onClose, onMinimize, onMaximize, isMaximized }) =>
       if (ytPlayerRef.current && isYoutubeReady) ytPlayerRef.current.pauseVideo();
       if (audioRef.current) { audioRef.current.load(); audioRef.current.play().catch(() => console.log("Autoplay bloqueado")); }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentIndex, isYoutubeReady]);
 
   useEffect(() => {
@@ -212,7 +213,7 @@ export const MusicPlayer = ({ onClose, onMinimize, onMaximize, isMaximized }) =>
                             <div className="absolute inset-0 bg-gradient-to-b from-[#002244] via-[#00152a] to-black"></div>
                             <div className="absolute inset-0 flex items-end justify-center gap-[3px] px-4 pb-12">
                               {[4,6,9,7,5,8,10,6,3,5,7,9,11,8,6,4].map((h, i) => (
-                                <div key={i} className="w-[6px] bg-gradient-to-t from-[#00cc00] via-[#00ff00] to-[#80ff80] rounded-t-sm opacity-90 shadow-[0_0_4px_#00ff00] animate-pulse" style={{ height: `${h * 8}%`, animationDelay: `${i * 0.1}s`, animationDuration: `${0.8 + Math.random() * 0.5}s` }}></div>
+                                <div key={i} className="w-[6px] bg-gradient-to-t from-[#00cc00] via-[#00ff00] to-[#80ff80] rounded-t-sm opacity-90 shadow-[0_0_4px_#00ff00] animate-pulse" style={{ height: `${h * 8}%`, animationDelay: `${i * 0.1}s`, animationDuration: `${0.8 + ((i * 37) % 5) * 0.1}s` }}></div>
                               ))}
                             </div>
                             <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-[10px] text-[#00ff00] font-mono opacity-60">Now Playing</div>

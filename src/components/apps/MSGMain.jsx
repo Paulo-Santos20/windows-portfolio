@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState } from 'react';
 import { useOSStore } from '../../store/useOSStore';
 import { MessageCircle, Search, Settings, Volume2, VolumeX, ChevronDown, LogOut } from 'lucide-react';
-import { MSGConversation } from './MSGConversation';
+import { MSGConversation } from '../../utils/lazyApps';
 
 const STATUS_ORDER = ['online', 'away', 'busy', 'offline'];
 const STATUS_LABELS = { online: 'Online', away: 'Ausente', busy: 'Ocupado', offline: 'Invisível' };
@@ -74,8 +74,8 @@ const SettingsPopup = ({ onClose }) => {
   );
 };
 
-export const MSGMain = ({ windowId }) => {
-  const { msgNickname, setMsgNickname, msgStatus, setMsgStatus, msgPersonalMessage, setMsgPersonalMessage, openWindow } = useOSStore();
+export const MSGMain = () => {
+  const { msgNickname, setMsgNickname, msgStatus, setMsgStatus, msgPersonalMessage, setMsgPersonalMessage } = useOSStore();
   const [nickname, setNickname] = useState(msgNickname || '');
   const [loggedIn, setLoggedIn] = useState(!!msgNickname);
   const [showSettings, setShowSettings] = useState(false);

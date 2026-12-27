@@ -5,6 +5,24 @@ import { useOSStore } from '../../store/useOSStore';
 const SNAP_THRESHOLD = 20;
 const SHAKE_WINDOW = 500;
 const SHAKE_THRESHOLD = 4;
+const GEOM_KEY = 'win-geom-v1';
+
+const loadGeom = (id) => {
+  try {
+    const all = JSON.parse(localStorage.getItem(GEOM_KEY));
+    const g = all && all[id];
+    if (g && [g.x, g.y, g.width, g.height].every(Number.isFinite)) return g;
+  } catch { /* storage indisponível */ }
+  return null;
+};
+
+const saveGeom = (id, g) => {
+  try {
+    const all = JSON.parse(localStorage.getItem(GEOM_KEY)) || {};
+    all[id] = g;
+    localStorage.setItem(GEOM_KEY, JSON.stringify(all));
+  } catch { /* storage indisponível */ }
+};
 
 const Win7Button = ({ type, onClick, isMaximized, phone }) => {
   const [hover, setHover] = useState(false);
@@ -61,7 +79,7 @@ const AERO_STYLE = {
 const WIN7_TITLE_GRADIENT = 'linear-gradient(to bottom, #e8e8e8 0%, #d4d4d4 8%, #c8c8c8 92%, #b8b8b8 100%)';
 const WIN7_TITLE_ACTIVE = 'linear-gradient(to bottom, #eef0f2 0%, #d9dce0 8%, #caced3 92%, #bcc1c8 100%)';
 
-export const WindowFrame = ({ id, title, icon, children, zIndex, isMinimized, isMaximized, isSkin, initialWidth, initialHeight, hasMenuBar = true, resizable = true, isMobile = false }) => {
+export const WindowFrame = ({ id, title, icon, children, zIndex, isMinimized, isMaximized, isSkin, initialWidth, initialHeight, hasMenuBar = true, resizable = true }) => {
   const { closeWindow, minimizeWindow, toggleMaximize, focusWindow, handleShake, activeWindowId, theme, breakpoint } = useOSStore();
   const rndRef = useRef(null);
   const isActive = activeWindowId === id;
@@ -79,7 +97,20 @@ export const WindowFrame = ({ id, title, icon, children, zIndex, isMinimized, is
   const centerX = isFullscreen ? 0 : (screenW - defaultW) / 2 + (zIndex % 5) * 20;
   const centerY = isFullscreen ? 0 : (screenH - defaultH) / 2 + (zIndex % 5) * 20 - 30;
 
-  const lastBounds = useRef({ x: centerX, y: centerY, width: defaultW, height: defaultH });
+  const savedGeom = (!isFullscreen && !isSkin) ? loadGeom(id) : null;
+  const initialBounds = savedGeom ? {
+    x: Math.min(Math.max(savedGeom.x, 0), Math.max(0, screenW - 120)),
+    y: Math.min(Math.max(savedGeom.y, 0), Math.max(0, screenH - 80)),
+    width: Math.min(Math.max(savedGeom.width, 300), screenW),
+    height: Math.min(Math.max(savedGeom.height, 200), screenH),
+  } : {
+    x: centerX > 0 ? centerX : 0,
+    y: centerY > 0 ? centerY : 0,
+    width: defaultW,
+    height: defaultH,
+  };
+
+  const lastBounds = useRef(initialBounds);
   const [snapZone, setSnapZone] = useState(null);
   const shakeHistory = useRef([]);
   const snapApplied = useRef(false);
@@ -102,7 +133,6 @@ export const WindowFrame = ({ id, title, icon, children, zIndex, isMinimized, is
     const mx = e.clientX;
     const my = e.clientY;
     const ww = window.innerWidth;
-    const wh = window.innerHeight;
 
     if (mx < SNAP_THRESHOLD) setSnapZone('left');
     else if (mx > ww - SNAP_THRESHOLD) setSnapZone('right');
@@ -155,21 +185,24 @@ export const WindowFrame = ({ id, title, icon, children, zIndex, isMinimized, is
       }
       setSnapZone(null);
     }
+    if (!isFullscreen && !isSkin && !isMaximized && snapZone !== 'top') {
+      saveGeom(id, { ...lastBounds.current });
+    }
   }, [isMaximized, snapZone, isWin7, isFullscreen, isSkin, id, toggleMaximize]);
 
   const handleResizeStop = (e, direction, ref, delta, position) => {
     if (!isMaximized) {
-      lastBounds.current.width = ref.style.width;
-      lastBounds.current.height = ref.style.height;
+      lastBounds.current.width = parseFloat(ref.style.width) || defaultW;
+      lastBounds.current.height = parseFloat(ref.style.height) || defaultH;
       lastBounds.current.x = position.x;
       lastBounds.current.y = position.y;
+      if (!isFullscreen && !isSkin) saveGeom(id, { ...lastBounds.current });
     }
   };
 
   if (isMinimized) return null;
 
   // --- XP Theme (legado) ---
-  const isDark = false;
   const xpHeaderBg = isActive
     ? 'linear-gradient(to bottom, #0058ee 0%, #3593ff 4%, #288eff 18%, #127dff 44%, #036dff 100%)'
     : 'linear-gradient(to bottom, #a8bcd0 0%, #8aa8c8 50%, #7b9fc0 100%)';
@@ -196,7 +229,7 @@ export const WindowFrame = ({ id, title, icon, children, zIndex, isMinimized, is
       )}
       <Rnd
         ref={rndRef}
-        default={{ x: centerX > 0 ? centerX : 0, y: centerY > 0 ? centerY : 0, width: defaultW, height: defaultH }}
+        default={{ x: initialBounds.x, y: initialBounds.y, width: initialBounds.width, height: initialBounds.height }}
         minWidth={phone ? window.innerWidth : (resizable ? 300 : defaultW)}
         minHeight={phone ? window.innerHeight : (resizable ? 200 : defaultH)}
         bounds="parent"

@@ -81,11 +81,7 @@ const CPUGadget = () => {
     return () => clearInterval(t);
   }, []);
 
-  const bars = [];
-  for (let i = 0; i < 20; i++) {
-    const h = Math.floor(20 + Math.random() * 80);
-    bars.push(h);
-  }
+  const bars = Array.from({ length: 20 }, (_, i) => 20 + ((usage * 7 + i * 37) % 80));
 
   return (
     <div

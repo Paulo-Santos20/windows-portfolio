@@ -1,21 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useOSStore } from '../../store/useOSStore';
 
-// --- APPS E COMPONENTES ---
-import { Browser } from '../apps/Browser';
-import { MusicPlayer } from '../apps/MusicPlayer';
-import { VideoPlayer } from '../apps/VideoPlayer';
-import { PDFViewer } from '../apps/PDFViewer';
-import { AboutMe } from '../apps/AboutMe';
-import { GamesExplorer } from '../apps/GamesExplorer';
-import { ControlPanel } from '../apps/ControlPanel';
-import { Notepad } from '../apps/Notepad';
-import { FileExplorer } from '../apps/FileExplorer';
-import { Projects } from '../apps/Projects';
-import { Calculator } from '../apps/Calculator';
-import { Terminal } from '../apps/Terminal';
-import { Paint } from '../apps/Paint';
-import { MSGMain } from '../apps/MSGMain';
+// --- APPS E COMPONENTES (carregados sob demanda) ---
+import {
+  Browser, MusicPlayer, VideoPlayer, PDFViewer, AboutMe, GamesExplorer, ControlPanel,
+  Notepad, FileExplorer, Projects, Calculator, Terminal, Paint, MSGMain,
+} from '../../utils/lazyApps';
 
 // --- ASSETS ---
 import curriculoPdf from '../../assets/Curriculo.pdf';
@@ -120,9 +110,8 @@ const DesktopIcon = ({ id, label, icon, onDoubleClick, onContextMenu, isRenaming
 
 // --- DESKTOP PRINCIPAL ---
 export const Desktop = ({ isMobile = false }) => {
-    const { openWindow, openContextMenu, fileSystem, refreshKey, desktopSort, renameItem, renamingId, theme, breakpoint } = useOSStore();
+    const { openWindow, openContextMenu, fileSystem, refreshKey, desktopSort, renameItem, renamingId, breakpoint } = useOSStore();
     const [isVisible, setIsVisible] = useState(true);
-    const isWin7 = theme === 'win7';
     const isPhone = breakpoint === 'phone';
 
     useEffect(() => {

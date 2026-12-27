@@ -25,6 +25,7 @@ export const VideoPlayer = ({ src, title, onClose, onMinimize, onMaximize, isMax
       videoRef.current.volume = globalVolume;
       videoRef.current.play().then(() => setIsPlaying(true)).catch(() => {});
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const togglePlay = () => { if (isPlaying) videoRef.current.pause(); else videoRef.current.play(); setIsPlaying(!isPlaying); };

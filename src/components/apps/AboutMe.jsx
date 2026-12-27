@@ -1,12 +1,29 @@
 import React from 'react';
 import { useOSStore } from '../../store/useOSStore';
 import { Github, Linkedin, Code, Layers, Terminal, Cpu, Database, Cloud, Brain, FolderGit2 } from 'lucide-react';
-import { PDFViewer } from './PDFViewer';
-import { Browser } from './Browser';
-import { Projects } from './Projects';
+import { PDFViewer, Browser, Projects } from '../../utils/lazyApps';
 
 import curriculoPdf from '../../assets/Curriculo.pdf';
 import avatarImg from '../../assets/avatar.png';
+
+import jsLogo from '../../assets/tech/javascript.png';
+import tsLogo from '../../assets/tech/typescript.svg';
+import pythonLogo from '../../assets/tech/python.svg';
+import reactLogo from '../../assets/tech/react.svg';
+import nextLogo from '../../assets/tech/nextjs.svg';
+import nodeLogo from '../../assets/tech/node.svg';
+import rustLogo from '../../assets/tech/rust.svg';
+import tailwindLogo from '../../assets/tech/tailwind.svg';
+import phpLogo from '../../assets/tech/php.svg';
+import gitLogo from '../../assets/tech/git.svg';
+import awsLogo from '../../assets/tech/aws.svg';
+import linuxLogo from '../../assets/tech/linux.svg';
+import windowsLogo from '../../assets/tech/windows.svg';
+import vscodeLogo from '../../assets/tech/vscode.svg';
+import dockerLogo from '../../assets/tech/docker.svg';
+import figmaLogo from '../../assets/tech/figma.svg';
+import firebaseLogo from '../../assets/tech/firebase.svg';
+import jestLogo from '../../assets/tech/jest.svg';
 
 const PORTFOLIO_URL = 'https://windows-portfolio-paulo.vercel.app/';
 
@@ -19,28 +36,28 @@ const SKILLS = [
 ];
 
 const LANGUAGES = [
-    { name: 'JavaScript', img: 'https://upload.wikimedia.org/wikipedia/commons/6/6a/JavaScript-logo.png' },
-    { name: 'TypeScript', img: 'https://upload.wikimedia.org/wikipedia/commons/4/4c/Typescript_logo_2020.svg' },
-    { name: 'Python', img: 'https://upload.wikimedia.org/wikipedia/commons/c/c3/Python-logo-notext.svg' },
-    { name: 'React.js', img: 'https://upload.wikimedia.org/wikipedia/commons/a/a7/React-icon.svg' },
-    { name: 'Next.js', img: 'https://upload.wikimedia.org/wikipedia/commons/8/8e/Nextjs-logo.svg' },
-    { name: 'Node.js', img: 'https://upload.wikimedia.org/wikipedia/commons/d/d9/Node.js_logo.svg' },
-    { name: 'Rust', img: 'https://upload.wikimedia.org/wikipedia/commons/d/d5/Rust_programming_language_black_logo.svg' },
-    { name: 'React Native', img: 'https://upload.wikimedia.org/wikipedia/commons/a/a7/React-icon.svg' },
-    { name: 'Tailwind CSS', img: 'https://upload.wikimedia.org/wikipedia/commons/d/d5/Tailwind_CSS_Logo.svg' },
-    { name: 'PHP', img: 'https://upload.wikimedia.org/wikipedia/commons/2/27/PHP-logo.svg' },
+    { name: 'JavaScript', img: jsLogo },
+    { name: 'TypeScript', img: tsLogo },
+    { name: 'Python', img: pythonLogo },
+    { name: 'React.js', img: reactLogo },
+    { name: 'Next.js', img: nextLogo },
+    { name: 'Node.js', img: nodeLogo },
+    { name: 'Rust', img: rustLogo },
+    { name: 'React Native', img: reactLogo },
+    { name: 'Tailwind CSS', img: tailwindLogo },
+    { name: 'PHP', img: phpLogo },
 ];
 
 const SOFTWARE = [
-    { name: 'Git / GitHub', img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Git-logo.svg/100px-Git-logo.svg.png' },
-    { name: 'AWS', img: 'https://upload.wikimedia.org/wikipedia/commons/9/93/Amazon_Web_Services_Logo.svg' },
-    { name: 'Linux', img: 'https://upload.wikimedia.org/wikipedia/commons/3/35/Tux.svg' },
-    { name: 'Windows Server', img: 'https://upload.wikimedia.org/wikipedia/commons/5/5f/Windows_logo_-_2012.svg' },
-    { name: 'VS Code', img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Visual_Studio_Code_1.35_icon.svg/100px-Visual_Studio_Code_1.35_icon.svg.png' },
-    { name: 'Docker', img: 'https://upload.wikimedia.org/wikipedia/commons/4/4e/Docker_%28container_asset%29_logo.svg' },
-    { name: 'Figma', img: 'https://upload.wikimedia.org/wikipedia/commons/3/33/Figma-logo.svg' },
-    { name: 'Firebase', img: 'https://upload.wikimedia.org/wikipedia/commons/3/37/Firebase_Logo.svg' },
-    { name: 'Jest', img: 'https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/jest.svg' },
+    { name: 'Git / GitHub', img: gitLogo },
+    { name: 'AWS', img: awsLogo },
+    { name: 'Linux', img: linuxLogo },
+    { name: 'Windows Server', img: windowsLogo },
+    { name: 'VS Code', img: vscodeLogo },
+    { name: 'Docker', img: dockerLogo },
+    { name: 'Figma', img: figmaLogo },
+    { name: 'Firebase', img: firebaseLogo },
+    { name: 'Jest', img: jestLogo },
 ];
 
 export const AboutMe = () => {
@@ -97,7 +114,7 @@ export const AboutMe = () => {
                       <span>📱 (81) 99528-4440</span>
                       <button onClick={() => openInBrowser('https://github.com/Paulo-Santos20/', 'GitHub')} className="hover:text-blue-600 transition-colors cursor-pointer">🔗 github.com/Paulo-Santos20</button>
                       <button onClick={() => openInBrowser('https://www.linkedin.com/in/paulo-dos-santos-1868a8192/', 'LinkedIn')} className="hover:text-blue-600 transition-colors cursor-pointer">💼 linkedin.com/in/paulo-dos-santos-1868a8192</button>
-                      <a href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer" className="hover:text-blue-600 transition-colors">🌐 windows-portfolio-paulo.vercel.app</a>
+                      <button onClick={() => openInBrowser(PORTFOLIO_URL, 'Portfólio')} className="hover:text-blue-600 transition-colors cursor-pointer">🌐 windows-portfolio-paulo.vercel.app</button>
                   </div>
               </section>
 
@@ -142,7 +159,7 @@ export const AboutMe = () => {
                       {SOFTWARE.map((soft, idx) => (
                           <div key={idx} className="flex flex-col items-center gap-2 sm:gap-3 p-3 sm:p-4 bg-white rounded-lg border border-slate-100 hover:border-blue-200 transition-colors">
                               <div className="w-8 h-8 sm:w-12 sm:h-12 flex items-center justify-center">
-                                  <img src={soft.img} alt={soft.name} className="max-w-full max-h-full object-contain drop-shadow-sm" />
+                                  <img src={soft.img} alt={soft.name} className="w-full h-full object-contain drop-shadow-sm" />
                               </div>
                               <span className="text-[10px] sm:text-xs font-medium text-center text-slate-600">{soft.name}</span>
                           </div>

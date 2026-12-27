@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 
-export const AltTabSwitcher = ({ windows, activeWindowId, onSelect }) => {
+export const AltTabSwitcher = ({ windows, onSelect }) => {
   const [active, setActive] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [altHeld, setAltHeld] = useState(false);

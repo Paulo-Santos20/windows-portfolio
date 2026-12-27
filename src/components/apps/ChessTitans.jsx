@@ -328,6 +328,7 @@ export const ChessTitans = () => {
   const aiBusyRef = useRef(false);
   useEffect(() => {
     if (turn === 'b' && status === 'playing' && !aiBusyRef.current) {
+      /* eslint-disable react-hooks/set-state-in-effect */
       aiBusyRef.current = true;
       setAiThinking(true);
       setTimeout(() => {
@@ -342,6 +343,7 @@ export const ChessTitans = () => {
         setAiThinking(false);
         aiBusyRef.current = false;
       }, 100);
+      /* eslint-enable react-hooks/set-state-in-effect */
     }
   }, [turn, status, board, castling, difficulty, executeMove]);
 
@@ -364,6 +366,7 @@ export const ChessTitans = () => {
   // Executa pré-moves automaticamente quando turno do branco
   useEffect(() => {
     if (turn === 'w' && premoves.length > 0 && status === 'playing' && !aiThinking) {
+      /* eslint-disable react-hooks/set-state-in-effect */
       const pm = premoves[0];
       const piece = board[pm.from.r]?.[pm.from.c];
       if (piece && piece[0] === 'w') {
@@ -378,6 +381,7 @@ export const ChessTitans = () => {
       } else {
         setPremoves([]);
       }
+      /* eslint-enable react-hooks/set-state-in-effect */
     }
   }, [turn, premoves, board, castling, aiThinking, status, executeMove]);
 

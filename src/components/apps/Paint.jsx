@@ -18,13 +18,9 @@ const ColorSwatch = ({ color, active, onClick }) => (
   />
 );
 
-const ResizeDialog = ({ isOpen, onClose, onResize, currentW, currentH }) => {
+const ResizeDialog = ({ onClose, onResize, currentW, currentH }) => {
   const [w, setW] = useState(currentW);
   const [h, setH] = useState(currentH);
-
-  useEffect(() => { setW(currentW); setH(currentH); }, [currentW, currentH]);
-
-  if (!isOpen) return null;
 
   return (
     <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/30" onClick={onClose}>
@@ -59,7 +55,6 @@ export const Paint = () => {
   const [lineWidth, setLineWidth] = useState(3);
   const [showResize, setShowResize] = useState(false);
   const [dimensions, setDimensions] = useState({ w: 800, h: 500 });
-  const [mousePos, setMousePos] = useState({ x: -100, y: -100 });
 
   const toolRef = useRef('pencil');
   const colorRef = useRef('#000000');
@@ -68,27 +63,27 @@ export const Paint = () => {
 
   const widthOptions = tool === 'pencil' ? [1, 2, 3, 5] : tool === 'brush' ? [4, 8, 12, 18] : [4, 8, 16, 32];
 
-  useEffect(() => {
-    if (tool === 'pencil' && ![1, 2, 3, 5].includes(lineWidth)) setLineWidth(2);
-    else if (tool === 'brush' && ![4, 8, 12, 18].includes(lineWidth)) setLineWidth(8);
-    else if (tool === 'eraser' && ![4, 8, 16, 32].includes(lineWidth)) setLineWidth(8);
-  }, [tool]);
-
   const colors = [
     '#000000', '#787878', '#790300', '#757a01', '#007902', '#007775', '#040273', '#7b0077', '#767a38', '#003432',
     '#ffffff', '#b9b9b9', '#ff0500', '#fefe03', '#03ff03', '#03ffff', '#0206ff', '#ff05ff', '#ffff7e', '#00ff80'
   ];
 
-  const handleToolChange = (newTool) => {
+  const applyTool = (newTool) => {
     setTool(newTool);
     toolRef.current = newTool;
+    const opts = newTool === 'pencil' ? [1, 2, 3, 5] : newTool === 'brush' ? [4, 8, 12, 18] : [4, 8, 16, 32];
+    if (!opts.includes(lineWidthRef.current)) {
+      setLineWidth(opts[0]);
+      lineWidthRef.current = opts[0];
+    }
   };
+
+  const handleToolChange = (newTool) => applyTool(newTool);
 
   const handleColorChange = (newColor) => {
     setColor(newColor);
     colorRef.current = newColor;
-    setTool('pencil');
-    toolRef.current = 'pencil';
+    applyTool('pencil');
   };
 
   const handleWidthChange = (newWidth) => {
@@ -97,7 +92,6 @@ export const Paint = () => {
   };
 
   const initCanvas = (w, h) => {
-    setDimensions({ w, h });
     const canvas = canvasRef.current;
     canvas.width = w;
     canvas.height = h;
@@ -189,7 +183,6 @@ export const Paint = () => {
   const draw = (e) => {
     const { x, y } = getCoordinates(e);
     mousePosRef.current = { x, y };
-    setMousePos({ x, y });
 
     if (tool === 'eraser' && isDrawing) {
       applySettings();
@@ -314,13 +307,14 @@ export const Paint = () => {
               style={{ width: '100%', height: '100%' }}
             />
           </div>
-          <ResizeDialog
-            isOpen={showResize}
-            onClose={() => setShowResize(false)}
-            onResize={handleResize}
-            currentW={dimensions.w}
-            currentH={dimensions.h}
-          />
+          {showResize && (
+            <ResizeDialog
+              onClose={() => setShowResize(false)}
+              onResize={handleResize}
+              currentW={dimensions.w}
+              currentH={dimensions.h}
+            />
+          )}
         </div>
       </div>
 

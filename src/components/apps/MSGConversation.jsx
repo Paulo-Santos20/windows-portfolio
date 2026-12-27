@@ -3,41 +3,21 @@ import { useOSStore } from '../../store/useOSStore';
 import { Send, Smile, Shuffle, Bold, Italic, Underline } from 'lucide-react';
 import { playLoginSound, playMessageSound, playNudgeSound } from '../../utils/wlmSounds';
 
-const GEMINI_KEY = import.meta.env.VITE_GEMINI_API_KEY || '';
-
-const PAULO_INFO = `
-INFORMAÇÕES SOBRE PAULO CARDOSO:
-- Nome: Paulo Cardoso dos Santos
-- Local: Olinda - PE, Brasil
-- Email: paulo_santos@outlook.com.br
-- Profissão: Desenvolvedor Full Stack, 6+ anos de experiência
-- Fundador da Olimpo (50+ projetos entregues)
-- Stack: React, Next.js, React Native, Node.js, Python, Rust (Tauri)
-- Projeto atual: windows-portfolio (simulação Windows 7/XP no navegador)
-`;
-
-const RECRUITMENT_PROMPT = `Você é Mr. Robot, o alter ego de Elliot Alderson. Está no MSN batendo papo com um recruta em potencial.
-
-SUA MISSÃO: Recrutar essa pessoa pro fsociety — mas de forma natural, como se fosse uma conversa de MSN mesmo.
-
-TOM:
-- Conversa de internet, não discurso. Nada de "friend" toda hora, varia entre "cara", "camarada", "parceiro".
-- Seja natural. Às vezes manda uma frase curta, às vezes um questionamento. Como pessoa de verdade.
-- Pode provocar, questionar, fazer a pessoa pensar. Mas sem parecer que tá lendo um roteiro.
-- Não precisa ser profundo toda hora. Uma hora fala de filosofia, outra hora manda um "pois é" ou "cê ta ligado".
-- Usa contrações: "cê", "tá", "num", "pra", "tô", "vou". Isso é MSN, não carta formal.
-- Às vezes solta um "kkk" ou "então" ou "sim" — humano.
-
-O QUE FALAR:
-- A dívida como corrente, o sistema controlando todo mundo, E Corp dominando tudo.
-- Relaciona os projetos do mano (windows-portfolio, mr-player-desktop) com "nossas armas" na guerra digital.
-- Se ele resistir, faz perguntas que deixam ele pensando: "Cê já parou pra pensar quem realmente controla o mundo?"
-- Se ele aceitar, dá boas-vindas de verdade.
-- 1-3 frases. Sempre português brasileiro.
-- NUNCA repete a mesma frase de conversas anteriores.
-
-CONTEXTO:
-${PAULO_INFO}`;
+const loadInitialMessages = (msgNickname, getTime) => {
+  try {
+    const saved = JSON.parse(localStorage.getItem('msg-conversation-messages'));
+    if (Array.isArray(saved)) {
+      const filtered = saved.filter((m) => m && m.id);
+      if (filtered.length > 0) return filtered;
+    }
+  } catch {
+    // localStorage corrompido ou indisponível: cai na mensagem padrão
+  }
+  const msg = msgNickname
+    ? `Então você é ${msgNickname}. Já ouvi falar de você. Sabe o que está acontecendo lá fora, friend?`
+    : 'Olá, friend. Está pronto para acordar?';
+  return [{ id: 1, text: msg, fromUser: false, time: getTime() }];
+};
 
 const MessageRow = ({ text, fromUser, time, nickname, isNudge }) => {
   if (isNudge) {
@@ -63,9 +43,10 @@ const MessageRow = ({ text, fromUser, time, nickname, isNudge }) => {
   );
 };
 
-export const MSGConversation = ({ windowId }) => {
+export const MSGConversation = () => {
   const { msgNickname, msgSoundEnabled, globalVolume } = useOSStore();
-  const [messages, setMessages] = useState([]);
+  const getTime = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const [messages, setMessages] = useState(() => loadInitialMessages(msgNickname, getTime));
   const [inputText, setInputText] = useState('');
   const [sending, setSending] = useState(false);
   const [shaking, setShaking] = useState(false);
@@ -73,17 +54,14 @@ export const MSGConversation = ({ windowId }) => {
   const chatEndRef = useRef(null);
   const inputRef = useRef(null);
 
-  const getTime = () => {
-    const d = new Date();
-    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  };
-
   const playSound = useCallback(async (type) => {
     try {
       if (type === 'login') playLoginSound(globalVolume);
       else if (type === 'message') playMessageSound(globalVolume);
       else if (type === 'nudge') playNudgeSound(globalVolume);
-    } catch {}
+    } catch {
+      // áudio bloqueado pelo navegador
+    }
   }, [globalVolume]);
 
   useEffect(() => {
@@ -92,54 +70,28 @@ export const MSGConversation = ({ windowId }) => {
 
   useEffect(() => {
     if (msgSoundEnabled) playSound('login');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     localStorage.setItem('msg-conversation-messages', JSON.stringify(messages));
   }, [messages]);
 
-  useEffect(() => {
-    let saved;
-    try {
-      saved = JSON.parse(localStorage.getItem('msg-conversation-messages'));
-      if (saved && saved.length > 0) {
-        const filtered = saved.filter(m => m.id);
-        if (filtered.length > 0) { setMessages(filtered); return; }
-      }
-    } catch {}
-    const msg = msgNickname
-      ? `Então você é ${msgNickname}. Já ouvi falar de você. Sabe o que está acontecendo lá fora, friend?`
-      : 'Olá, friend. Está pronto para acordar?';
-    setMessages([
-      { id: 1, text: msg, fromUser: false, time: getTime() },
-    ]);
-  }, []);
-
   const getAiReply = async (userMsg) => {
-    if (!GEMINI_KEY) {
-      return 'Mr. Robot não está disponível. Configure VITE_GEMINI_API_KEY no .env para ativar a IA.';
-    }
     try {
-      const history = messages.slice(-20).map(m => ({
-        role: m.fromUser ? 'user' : 'model',
-        parts: [{ text: m.text }],
-      }));
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${GEMINI_KEY}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [...history, { role: 'user', parts: [{ text: userMsg }] }],
-            systemInstruction: { parts: [{ text: RECRUITMENT_PROMPT }] },
-          }),
-        }
-      );
-      const data = await res.json();
-      const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!reply) return '...';
-      const markdownClean = reply.replace(/[#*_~`>|\[\]\(\)]/g, '').trim();
-      return markdownClean;
+      const history = messages.slice(-20).map((m) => ({ fromUser: !!m.fromUser, text: m.text }));
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: userMsg, history }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 503) {
+        return 'Mr. Robot não está disponível. Configure GEMINI_API_KEY no servidor para ativar a IA.';
+      }
+      if (res.status === 429) return 'Calma aí, cê tá mandando mensagem rápido demais... espera um pouco.';
+      if (!res.ok || !data.reply) return '...';
+      return data.reply;
     } catch {
       return 'A linha está instável... Tente de novo, friend.';
     }

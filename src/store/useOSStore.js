@@ -2,7 +2,7 @@
 import localWallpaper from '../assets/wallpaper.webp';
 import curriculoPdf from '../assets/Curriculo.pdf';
 
-// URL do wallpaper online (com fallback automÃ¡tico)
+// URL do wallpaper online (com fallback automático)
 export const WALLPAPER_URL = 'https://web.archive.org/web/20230607062923if_/https://upload.wikimedia.org/wikipedia/pt/2/2d/Bliss_%28Windows_XP%29.png';
 
 // Fallback: usa o wallpaper local se a URL online falhar
@@ -27,14 +27,14 @@ const initialFileSystem = {
   'windows': { id: 'windows', name: 'Windows', type: 'folder', parent: 'c_drive', children: ['system32'] },
   'system32': { id: 'system32', name: 'System32', type: 'folder', parent: 'windows', children: [] },
   
-  // USUÃRIOS
-  'users': { id: 'users', name: 'UsuÃ¡rios', type: 'folder', parent: 'c_drive', children: ['paulo'] },
+  // USUÁRIOS
+  'users': { id: 'users', name: 'Usuários', type: 'folder', parent: 'c_drive', children: ['paulo'] },
   'paulo': { id: 'paulo', name: 'Paulo', type: 'folder', parent: 'users', children: ['desktop_folder', 'downloads', 'docs', 'imgs', 'videos', 'musics'] },
 
-  // ÃREA DE TRABALHO (Com atalhos para Apps)
+  // ÁREA DE TRABALHO (Com atalhos para Apps)
   'desktop_folder': { 
       id: 'desktop_folder', 
-      name: 'Ãrea de Trabalho', 
+      name: 'Área de Trabalho', 
       type: 'folder', 
       parent: 'paulo', 
       children: ['calc', 'cmd', 'paint'] // Adicionados Calc, CMD e Paint
@@ -43,8 +43,8 @@ const initialFileSystem = {
   'downloads': { id: 'downloads', name: 'Downloads', type: 'folder', parent: 'paulo', children: [] },
   'docs': { id: 'docs', name: 'Documentos', type: 'folder', parent: 'paulo', children: ['cv', 'notes', 'techs'] },
   'imgs': { id: 'imgs', name: 'Imagens', type: 'folder', parent: 'paulo', children: ['perfil', 'wallpaper'] },
-  'videos': { id: 'videos', name: 'VÃ­deos', type: 'folder', parent: 'paulo', children: ['video_demo'] },
-  'musics': { id: 'musics', name: 'MÃºsicas', type: 'folder', parent: 'paulo', children: ['song1'] },
+  'videos': { id: 'videos', name: 'Vídeos', type: 'folder', parent: 'paulo', children: ['video_demo'] },
+  'musics': { id: 'musics', name: 'Músicas', type: 'folder', parent: 'paulo', children: ['song1'] },
 
   // --- ARQUIVOS E APPS ---
   'cv': { id: 'cv', name: 'Meu Currículo', type: 'pdf', parent: 'docs', src: curriculoPdf },
@@ -53,7 +53,7 @@ const initialFileSystem = {
   'about': { id: 'about', name: 'Sobre Mim', type: 'app' },
   'browser': { id: 'browser', name: 'Internet Explorer', type: 'app' },
   'wmp': { id: 'wmp', name: 'Media Player', type: 'app' },
-  'video_demo': { id: 'video_demo', name: 'VÃ­deo Demo', type: 'video', parent: 'videos', src: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4' },
+  'video_demo': { id: 'video_demo', name: 'Vídeo Demo', type: 'video', parent: 'videos', src: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4' },
   'games_folder': { id: 'games_folder', name: 'Jogos', type: 'folder' },
   'settings': { id: 'settings', name: 'Personalizar', type: 'app' },
   'my_projects': { id: 'my_projects', name: 'Meus Projetos', type: 'app' },
@@ -64,12 +64,24 @@ const initialFileSystem = {
   'paint': { id: 'paint', name: 'Paint', type: 'app' }, // NOVO
 
   // Arquivos de Exemplo
-  'notes': { id: 'notes', name: 'Bem_Vindo.txt', type: 'txt', parent: 'docs', content: 'Bem vindo ao meu portfÃ³lio!' },
+  'notes': { id: 'notes', name: 'Bem_Vindo.txt', type: 'txt', parent: 'docs', content: 'Bem vindo ao meu portfólio!' },
   'techs': { id: 'techs', name: 'Stack.txt', type: 'txt', parent: 'docs', content: 'React, Tailwind, Zustand.' },
   'perfil': { id: 'perfil', name: 'Foto_Perfil.jpg', type: 'img', parent: 'imgs', src: '' },
   'wallpaper': { id: 'wallpaper', name: 'wallpaper.jpg', type: 'img', parent: 'imgs', src: '' },
   'shortcut_game': { id: 'shortcut_game', name: 'Steam_Setup.exe', type: 'exe', parent: 'desktop_folder' },
   'song1': { id: 'song1', name: 'Dream_Scapes.mp3', type: 'mp3', parent: 'musics', src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3', title: 'Dream Scapes', artist: 'SoundHelix' },
+};
+
+const FILE_SYSTEM_KEY = 'fs-v1';
+const saveFileSystem = (fs) => {
+  try { localStorage.setItem(FILE_SYSTEM_KEY, JSON.stringify(fs)); } catch { /* storage indisponível */ }
+};
+const loadFileSystem = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(FILE_SYSTEM_KEY));
+    if (saved && typeof saved === 'object') return { ...initialFileSystem, ...saved };
+  } catch { /* dados antigos corrompidos */ }
+  return initialFileSystem;
 };
 
 export const useOSStore = create((set) => ({
@@ -96,7 +108,7 @@ export const useOSStore = create((set) => ({
   setBootStatus: (status) => set({ bootStatus: status }),
   setCursorType: (type) => set({ cursorType: type }),
 
-  // --- USUÃRIO & ÃUDIO ---
+  // --- USUÁRIO & ÁUDIO ---
   currentUser: { name: 'Convidado', avatar: '' },
   globalVolume: parseFloat(localStorage.getItem('globalVolume')) || 0.5,
   msgNickname: localStorage.getItem('msgNickname') || '',
@@ -111,24 +123,34 @@ export const useOSStore = create((set) => ({
   setCurrentUser: (name, avatar) => set({ currentUser: { name, avatar } }),
 
   // --- SISTEMA DE ARQUIVOS (CRUD) ---
-  fileSystem: initialFileSystem,
-  refreshKey: 0, // Gatilho de atualizaÃ§Ã£o visual
+  fileSystem: loadFileSystem(),
+  refreshKey: 0, // Gatilho de atualização visual
   
   createItem: (parentId, type, nameBase) => set((state) => { 
       const id = `new_${Date.now()}`; 
       const newItem = { id, parent: parentId, type, name: `${nameBase} ${Math.floor(Math.random() * 100)}`, ...(type === 'txt' ? { content: '' } : {}), ...(type === 'folder' ? { children: [] } : {}) }; 
       const parent = state.fileSystem[parentId]; 
+      if (!parent) return {};
       const newParent = { ...parent, children: [...parent.children, id] }; 
-      return { refreshKey: state.refreshKey + 1, fileSystem: { ...state.fileSystem, [parentId]: newParent, [id]: newItem } }; 
+      const fileSystem = { ...state.fileSystem, [parentId]: newParent, [id]: newItem };
+      saveFileSystem(fileSystem);
+      return { refreshKey: state.refreshKey + 1, fileSystem }; 
   }),
   
-  updateFileContent: (id, newContent) => set((state) => ({ fileSystem: { ...state.fileSystem, [id]: { ...state.fileSystem[id], content: newContent } } })),
+  updateFileContent: (id, newContent) => set((state) => {
+      if (!state.fileSystem[id]) return {};
+      const fileSystem = { ...state.fileSystem, [id]: { ...state.fileSystem[id], content: newContent } };
+      saveFileSystem(fileSystem);
+      return { fileSystem };
+  }),
   
   renamingId: null,
   setRenamingId: (id) => set({ renamingId: id }),
   renameItem: (id, newName) => set((state) => { 
       if (!newName.trim() || !state.fileSystem[id]) return { renamingId: null }; 
-      return { renamingId: null, fileSystem: { ...state.fileSystem, [id]: { ...state.fileSystem[id], name: newName } } }; 
+      const fileSystem = { ...state.fileSystem, [id]: { ...state.fileSystem[id], name: newName } };
+      saveFileSystem(fileSystem);
+      return { renamingId: null, fileSystem };
   }),
 
   // --- SELEÃ‡ÃƒO E ORDENAÃ‡ÃƒO ---
@@ -146,7 +168,7 @@ export const useOSStore = create((set) => ({
       return { activeWindowId: id, zIndexCounter: newZIndex, windows: state.windows.map((w) => w.id === id ? { ...w, isMinimized: false, zIndex: newZIndex } : w) };
     }
 
-    // -- CONFIGURAÃ‡Ã•ES ESPECÃFICAS DE CADA APP --
+    // -- CONFIGURAÃ‡Ã•ES ESPECÍFICAS DE CADA APP --
     let winWidth = options.isSkin ? 600 : 800;
     let winHeight = options.isSkin ? 400 : 600;
     let hasMenuBar = true;
@@ -158,10 +180,10 @@ export const useOSStore = create((set) => ({
     // CMD (Fixo)
     if (id === 'cmd') { winWidth = 600; winHeight = 350; hasMenuBar = false; resizable = false; }
     
-    // Paint (RedimensionÃ¡vel)
+    // Paint (Redimensionável)
     if (id === 'paint') { winWidth = 800; winHeight = 600; hasMenuBar = false; resizable = true; } 
     
-    // Media Player (RedimensionÃ¡vel) -> AQUI O AJUSTE
+    // Media Player (Redimensionável) -> AQUI O AJUSTE
     if (id === 'wmp') { winWidth = 700; winHeight = 500; hasMenuBar = false; resizable = true; }
 
     // MSG Main (lista de contatos)

@@ -6,11 +6,7 @@ import {
     FileType, ChevronRight, ChevronDown, HardDrive, Star, Download, 
     Film, Music, Play
 } from 'lucide-react';
-import { Notepad } from './Notepad';
-import { ImageViewer } from './ImageViewer';
-import { PDFViewer } from './PDFViewer';
-import { MusicPlayer } from './MusicPlayer';
-import { VideoPlayer } from './VideoPlayer';
+import { Notepad, ImageViewer, PDFViewer, MusicPlayer, VideoPlayer } from '../../utils/lazyApps';
 
 // ... (Mantenha FavoriteLink e SidebarItem iguais) ...
 const FavoriteLink = ({ id, icon, label, color = "text-blue-500", currentId, onClick, fileSystem }) => (

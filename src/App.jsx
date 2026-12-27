@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import { useOSStore } from './store/useOSStore';
 import { BootSequence } from './components/os/BootSequence';
 import { Desktop } from './components/os/Desktop';
@@ -6,6 +7,7 @@ import { Taskbar } from './components/os/Taskbar';
 import { WindowFrame } from './components/os/WindowFrame';
 import { WindowErrorBoundary } from './components/os/WindowErrorBoundary';
 import { AltTabSwitcher } from './components/os/AltTabSwitcher';
+import { ContextMenu } from './components/os/ContextMenu';
 
 const BREAKPOINTS = {
   phone: window.matchMedia('(max-width: 639px)'),
@@ -13,22 +15,33 @@ const BREAKPOINTS = {
   desktop: window.matchMedia('(min-width: 1024px)'),
 };
 
+const getBreakpoint = () => {
+  if (BREAKPOINTS.phone.matches) return 'phone';
+  if (BREAKPOINTS.tablet.matches) return 'tablet';
+  return 'desktop';
+};
+
+const initialBreakpoint = getBreakpoint();
+if (useOSStore.getState().breakpoint !== initialBreakpoint) {
+  useOSStore.setState({ breakpoint: initialBreakpoint });
+}
+
 const App = () => {
   const { wallpaper, bootStatus, windows, cursorType, displaySettings, theme, setBreakpoint, focusWindow } = useOSStore();
   
-  const [isMobile, setIsMobile] = useState(BREAKPOINTS.phone.matches || BREAKPOINTS.tablet.matches || 'ontouchstart' in window);
+  const [isMobile, setIsMobile] = useState(initialBreakpoint !== 'desktop' || 'ontouchstart' in window);
 
   const updateBreakpoint = useCallback(() => {
-    if (BREAKPOINTS.phone.matches) { setBreakpoint('phone'); setIsMobile(true); }
-    else if (BREAKPOINTS.tablet.matches) { setBreakpoint('tablet'); setIsMobile(true); }
-    else { setBreakpoint('desktop'); setIsMobile(false); }
+    const bp = getBreakpoint();
+    setBreakpoint(bp);
+    setIsMobile(bp !== 'desktop');
   }, [setBreakpoint]);
 
   useEffect(() => {
-    updateBreakpoint();
     const handleChange = () => updateBreakpoint();
-    Object.values(BREAKPOINTS).forEach(mq => mq.addEventListener('change', handleChange));
-    return () => Object.values(BREAKPOINTS).forEach(mq => mq.removeEventListener('change', handleChange));
+    const queries = Object.values(BREAKPOINTS);
+    queries.forEach(mq => mq.addEventListener('change', handleChange));
+    return () => queries.forEach(mq => mq.removeEventListener('change', handleChange));
   }, [updateBreakpoint]);
 
   const getFontSize = () => {
@@ -97,9 +110,12 @@ const App = () => {
 
           <Taskbar isMobile={isMobile} />
 
-          <AltTabSwitcher windows={windows} activeWindowId={useOSStore.getState().activeWindowId} onSelect={focusWindow} />
+          <ContextMenu />
+
+          <AltTabSwitcher windows={windows} onSelect={focusWindow} />
         </div>
       )}
+      <Analytics />
     </div>
   );
 };

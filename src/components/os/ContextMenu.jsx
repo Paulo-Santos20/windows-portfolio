@@ -1,17 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useOSStore } from '../../store/useOSStore';
 import { RefreshCw, Settings, FolderPlus, Trash2, ExternalLink, FileText, ChevronRight, Folder, Play, Film, Briefcase, Globe, User, Image as ImageIcon } from 'lucide-react';
-import { ControlPanel } from '../apps/ControlPanel';
-import { FileExplorer } from '../apps/FileExplorer';
-import { Notepad } from '../apps/Notepad';
-import { ImageViewer } from '../apps/ImageViewer';
-import { PDFViewer } from '../apps/PDFViewer';
-import { MusicPlayer } from '../apps/MusicPlayer';
-import { VideoPlayer } from '../apps/VideoPlayer';
-import { Browser } from '../apps/Browser';
-import { AboutMe } from '../apps/AboutMe';
-import { GamesExplorer } from '../apps/GamesExplorer';
-import { Projects } from '../apps/Projects';
+import {
+  ControlPanel, FileExplorer, Notepad, ImageViewer, PDFViewer, MusicPlayer,
+  VideoPlayer, Browser, AboutMe, GamesExplorer, Projects,
+} from '../../utils/lazyApps';
 import curriculoPdf from '../../assets/Curriculo.pdf';
 
 export const ContextMenu = () => {
@@ -27,7 +20,7 @@ export const ContextMenu = () => {
   }, [closeContextMenu]);
 
   useEffect(() => {
-    if (!contextMenu.isOpen || !menuRef.current) { setMenuPos({}); return; }
+    if (!contextMenu.isOpen || !menuRef.current) return;
     requestAnimationFrame(() => {
       if (!menuRef.current) return;
       const rect = menuRef.current.getBoundingClientRect();

@@ -1,6 +1,8 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useOSStore } from '../../store/useOSStore';
-import { Browser } from '../apps/Browser';
+import {
+  Browser, MusicPlayer, MSGMain, Paint, Terminal, Calculator, ControlPanel, FileExplorer,
+} from '../../utils/lazyApps';
 import { 
   Volume2, Volume1, VolumeX, ChevronRight, LogOut, Power, 
   HardDrive, Atom, Database, Layout, Smartphone, Code2, Layers, Cpu, 
@@ -28,13 +30,13 @@ const XPSpeakerIcon = ({ size = 14, volume = 0.5 }) => {
 };
 
 // --- CONTROLE DE VOLUME XP ---
-const VolumeControl = ({ isOpen, isWin7 }) => {
+const VolumeControl = ({ isOpen }) => {
     const { globalVolume, setGlobalVolume } = useOSStore();
     const trackRef = useRef(null);
     const prevVolumeRef = useRef(globalVolume || 0.5);
     const [isDragging, setIsDragging] = useState(false);
 
-    const handleInteraction = (e) => {
+    const handleInteraction = useCallback((e) => {
         if (!trackRef.current) return;
         const rect = trackRef.current.getBoundingClientRect();
         const clientY = e.touches ? e.touches[0].clientY : e.clientY;
@@ -44,7 +46,7 @@ const VolumeControl = ({ isOpen, isWin7 }) => {
         if (percentage < 0) percentage = 0;
         if (percentage > 1) percentage = 1;
         setGlobalVolume(percentage);
-    };
+    }, [setGlobalVolume]);
 
     const handleMouseDown = (e) => { setIsDragging(true); handleInteraction(e); };
 
@@ -59,7 +61,7 @@ const VolumeControl = ({ isOpen, isWin7 }) => {
             window.removeEventListener('mousemove', handleMouseMove);
             window.removeEventListener('mouseup', handleMouseUp);
         };
-    }, [isDragging]);
+    }, [isDragging, handleInteraction]);
 
     const handleMuteToggle = () => {
         if (globalVolume === 0) {
@@ -145,20 +147,20 @@ const StartMenu = ({ isOpen, onClose, onCloseComplete, isMobile = false }) => {
   };
 
   const recentPrograms = [
-    { id: 'browser', label: 'Internet Explorer', icon: 'ie' },
-    { id: 'wmp', label: 'Windows Media Player', icon: 'wmp' },
-    { id: 'msg-main', label: 'Windows Live Messenger', icon: 'msn' },
-    { id: 'paint', label: 'Paint', icon: 'paint' },
-    { id: 'cmd', label: 'Prompt de Comando', icon: 'cmd' },
-    { id: 'calc', label: 'Calculadora', icon: 'calc' },
+    { id: 'browser', label: 'Internet Explorer', icon: 'ie', component: <Browser initialUrl="https://github.com/Paulo-Santos20/" /> },
+    { id: 'wmp', label: 'Windows Media Player', icon: 'wmp', component: <MusicPlayer src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" title="Dream Scapes" artist="SoundHelix" />, options: { isSkin: true } },
+    { id: 'msg-main', label: 'Windows Live Messenger', icon: 'msn', component: <MSGMain /> },
+    { id: 'paint', label: 'Paint', icon: 'paint', component: <Paint /> },
+    { id: 'cmd', label: 'Prompt de Comando', icon: 'cmd', component: <Terminal /> },
+    { id: 'calc', label: 'Calculadora', icon: 'calc', component: <Calculator /> },
   ];
 
   const systemLinks = [
-    { label: 'Documentos', action: () => handleOpen('folder-docs', 'Documentos', null, null), icon: 'Shell32.dll/shell32_23.ico' },
-    { label: 'Imagens', action: () => handleOpen('folder-imgs', 'Imagens', null, null), icon: 'Shell32.dll/shell32_24.ico' },
-    { label: 'Música', action: () => handleOpen('folder-musics', 'Música', null, null), icon: 'Shell32.dll/shell32_25.ico' },
-    { label: 'Computador', action: () => handleOpen('file-c', 'Computador', null, null), icon: 'Shell32.dll/explorer_ICO_MYCOMPUTER.ico' },
-    { label: 'Painel de Controle', action: () => handleOpen('settings', 'Painel de Controle', null, null), icon: 'Control%20Panel/imageres_27.ico' },
+    { label: 'Documentos', action: () => handleOpen('folder-docs', 'Documentos', null, <FileExplorer initialPath="docs" />), icon: 'Shell32.dll/shell32_23.ico' },
+    { label: 'Imagens', action: () => handleOpen('folder-imgs', 'Imagens', null, <FileExplorer initialPath="imgs" />), icon: 'Shell32.dll/shell32_24.ico' },
+    { label: 'Música', action: () => handleOpen('folder-musics', 'Música', null, <FileExplorer initialPath="musics" />), icon: 'Shell32.dll/shell32_25.ico' },
+    { label: 'Computador', action: () => handleOpen('file-c', 'Computador', null, <FileExplorer initialPath="c_drive" />), icon: 'Shell32.dll/explorer_ICO_MYCOMPUTER.ico' },
+    { label: 'Painel de Controle', action: () => handleOpen('settings', 'Painel de Controle', null, <ControlPanel />), icon: 'Control%20Panel/imageres_27.ico' },
     { label: 'Dispositivos', action: () => {}, icon: 'Shell32.dll/shell32_7.ico' },
     { label: 'Ajuda e Suporte', action: () => {}, icon: 'Shell32.dll/shell32_5.ico' },
   ];
@@ -197,7 +199,7 @@ const StartMenu = ({ isOpen, onClose, onCloseComplete, isMobile = false }) => {
                 key={i}
                 onClick={() => {
                   onClose();
-                  setTimeout(() => openWindow(p.id, p.label, null, null), 100);
+                  setTimeout(() => openWindow(p.id, p.label, null, p.component, '/', p.options || {}), 100);
                 }}
                 className="flex items-center gap-2.5 px-2 py-1.5 hover:bg-[#316ac5] hover:text-white rounded-[2px] cursor-default text-[11px]"
               >
@@ -336,7 +338,7 @@ const StartMenu = ({ isOpen, onClose, onCloseComplete, isMobile = false }) => {
 
 // --- BARRA DE TAREFAS PRINCIPAL ---
 export const Taskbar = ({ isMobile = false }) => {
-  const { windows, activeWindowId, focusWindow, restoreWindow, minimizeWindow, globalVolume, themeMode, theme, breakpoint } = useOSStore();
+  const { windows, activeWindowId, focusWindow, restoreWindow, minimizeWindow, openWindow, globalVolume, themeMode, theme, breakpoint } = useOSStore();
   const [startOpen, setStartOpen] = useState(false);
   const [showVolume, setShowVolume] = useState(false);
   const [time, setTime] = useState(new Date());
@@ -504,7 +506,7 @@ export const Taskbar = ({ isMobile = false }) => {
               >
                 {getVolumeIcon()}
               </button>
-              <VolumeControl isOpen={showVolume} isWin7={isWin7} />
+              <VolumeControl isOpen={showVolume} />
             </div>
             <button className="text-gray-700 hover:text-black transition-colors cursor-pointer">
               <HardDrive size={iconSize - 2} />
@@ -598,7 +600,7 @@ export const Taskbar = ({ isMobile = false }) => {
            </div>
             <div className="flex gap-1.5 text-white drop-shadow-md mx-1 items-center relative">
                 <div onClick={(e) => { e.stopPropagation(); setShowVolume(!showVolume); }} className="cursor-pointer hover:scale-110 transition-transform">{getVolumeIcon()}</div>
-                <VolumeControl isOpen={showVolume} isWin7={isWin7} />
+                <VolumeControl isOpen={showVolume} />
                 <HardDrive size={14} className="cursor-pointer hover:scale-110 transition-transform"/>
             </div>
             <div className="text-white text-[11px] font-sans px-2 py-1 cursor-default">{time.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>

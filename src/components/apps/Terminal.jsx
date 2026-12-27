@@ -213,7 +213,7 @@ export const Terminal = ({ windowId }) => {
                       '  Design:   UI/UX, Figma, Photoshop'
                   ];
                   break;
-              case 'color':
+              case 'color': {
                   const colorMap = {
                       '0a': 'text-green-400', '0b': 'text-cyan-400', '0c': 'text-red-400',
                       '0e': 'text-yellow-300', '0f': 'text-white', '02': 'text-green-600',
@@ -231,6 +231,7 @@ export const Terminal = ({ windowId }) => {
                       setColor('');
                   }
                   break;
+              }
               case 'fsociety00.dat':
                   response = [
                       'Arquivo protegido.',

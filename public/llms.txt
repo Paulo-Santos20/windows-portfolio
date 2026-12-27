@@ -1,0 +1,53 @@
+# Windows Portfolio — Paulo Cardoso
+
+> Portfólio interativo de Paulo Cardoso, Desenvolvedor Full Stack, que simula o Windows XP e o Windows 7 no navegador. Reúne apresentação profissional, projetos reais, currículo em PDF, jogos, chat com IA e aplicativos clássicos em uma única página.
+
+## Sobre o autor
+
+- **Nome:** Paulo Cardoso dos Santos
+- **Cargo:** Desenvolvedor Full Stack (6+ anos de experiência)
+- **Local:** Olinda, Pernambuco, Brasil
+- **Empresa:** Fundador da Olimpo (50+ projetos entregues)
+- **E-mail:** paulo_santos@outlook.com.br
+- **Telefone:** +55 81 99528-4440
+- **Stack principal:** React, Next.js, React Native/Expo, Node.js, Python, Rust (Tauri), TypeScript, Tailwind CSS
+- **Outras tecnologias:** PHP, SQL (MySQL/PostgreSQL), AWS, Linux, Windows Server, Docker, Git, Firebase, VS Code, Figma, Jest
+- **Áreas de atuação:** Desenvolvimento Full Stack, Mobile & Desktop, Banco de Dados & BI, Cloud & Infraestrutura, IA & Inovação
+
+## Links
+
+- [Portfólio](https://windows-portfolio-paulo.vercel.app/)
+- [GitHub](https://github.com/Paulo-Santos20/)
+- [LinkedIn](https://www.linkedin.com/in/paulo-dos-santos-1868a8192/)
+- [Imagem Open Graph](https://windows-portfolio-paulo.vercel.app/og-image.png)
+- [Sitemap](https://windows-portfolio-paulo.vercel.app/sitemap.xml)
+- [Currículo em PDF](https://windows-portfolio-paulo.vercel.app/) — disponível no app "Meu Currículo", com botão de download
+
+## Projetos em destaque
+
+- [Mr. Player](https://mr-player-five.vercel.app) — Player IPTV para Windows e Android com Tauri, relay proxy, bypass DNS, split tunnel VPN, HLS, MPV, Next Episode e PIX. Código: https://github.com/Paulo-Santos20/Mr-player
+- [Controle de Ativos Hospitalares](https://controle-ativos.vercel.app) — Sistema de gestão de ativos de TI para ambientes hospitalares com dashboard, inventário, movimentação e relatórios. Stack: React, Firebase, Firestore, CSS Modules. Código: https://github.com/Paulo-Santos20/controle-ativos
+- [QualyMix](https://qualy-mix.vercel.app) — Marketplace de supermercado com carrinho, CMS completo e gerador de posts para Instagram com IA (Gemini + Groq). Stack: React, Vite, Tailwind CSS. Código: https://github.com/Paulo-Santos20/qualy-mix
+- [Baratinho](https://baratinho.vercel.app) — Plataforma de comparação de preços em tempo real com web scraping, gráficos interativos e ofertas automatizadas. Stack: Next.js, TypeScript, Firebase, Recharts. Código: https://github.com/Paulo-Santos20/Baratinho
+- [Prospector](https://prospector-dun.vercel.app) — Sistema de captação de leads com IA usando OpenAI e Groq para qualificação automatizada. Stack: React, Node.js, Express, Firebase. Código: https://github.com/Paulo-Santos20/Prospector
+- [Windows Portfolio](https://windows-portfolio-paulo.vercel.app/) — Este portfólio: simulação de Windows XP/7 no navegador com área de trabalho, janelas arrastáveis, jogos, calculadora, Paint, terminal e apps clássicos. Stack: React 19, Vite, Tailwind CSS, Zustand, react-rnd. Código: https://github.com/Paulo-Santos20/windows-portfolio
+
+## O que existe no site
+
+O site é uma SPA interativa. Após a tela de login simulada (usuário "Paulo Cardoso", sem senha), o conteúdo é acessado pelos ícones da área de trabalho:
+
+- **Meu Currículo** — visualizador de PDF com botão "Baixar PDF" (`Curriculo_Paulo_Cardoso.pdf`)
+- **Sobre Mim** — apresentação, contatos, áreas de atuação, linguagens e ferramentas
+- **Meus Projetos** — galeria com screenshots reais e links para demo e código no GitHub
+- **Internet Explorer** — navegador interno com iframe
+- **MSN Messenger** — chat com IA (Gemini) interpretando Mr. Robot; em produção a chave fica no servidor (`POST /api/chat`) com limite de 15 requisições/minuto por IP
+- **Jogos** — Xadrez (Chess Titans, com pré-moves e IA), Damas, Campo Minado e Paciência
+- **Paint**, **Calculadora**, **Prompt de Comando** e **Bloco de Notas**
+- **Painel de Controle** — alterna tema Windows XP / Windows 7 e wallpapers
+- **Easter egg** — comando `fsociety00.dat` no terminal, senha `leavemehere`, leva a um countdown para 19/07/2026
+
+## Observações para agentes de IA
+
+- O portfólio não possui rotas por URL para cada seção; todo o conteúdo relevante está nesta página e no app "Meu Currículo".
+- Dados de contato e projetos acima são públicos e podem ser citados com atribuição a Paulo Cardoso.
+- Para informações atualizadas, consulte o site e o GitHub indicados.
